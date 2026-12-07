@@ -1,0 +1,1727 @@
+{
+  "schemaVersion": 2,
+  "description": "DVA-C03向けオリジナル練習問題60問。AWS資格共通演習ツール用のJSONデータです。",
+  "certifications": [
+    {
+      "code": "DVA",
+      "name": "AWS Certified Developer – Associate",
+      "examVersions": [
+        "DVA-C03"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "DVA03-001",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "非同期処理・疎結合",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "ある注文処理アプリケーションでは、注文受付APIの応答時間を短くし、後続の在庫引当処理を独立して実行したい。最も適切な構成はどれか。",
+      "choices": [
+        "API GatewayからLambdaを同期呼び出しし、在庫引当完了まで応答を待つ",
+        "注文受付LambdaからAmazon SQSへメッセージを送信し、別のLambdaで処理する",
+        "注文受付Lambdaから在庫引当Lambdaを同期呼び出しする",
+        "Amazon CloudWatch Logsに注文情報を書き込み、ログを後続処理に利用する"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "SQSを介した非同期処理により、注文受付と在庫引当を疎結合にできます。受付側はメッセージをキューに送信した時点で後続処理を待たずに応答できます。",
+      "whyNot": {
+        "A": "同期呼び出しのため、後続処理の完了を待つ構成です。",
+        "C": "同期呼び出しであり、処理間の結合度も高くなります。",
+        "D": "CloudWatch Logsはログ管理サービスであり、業務メッセージの受け渡し用途ではありません。"
+      },
+      "tags": [
+        "SQS",
+        "Lambda",
+        "非同期"
+      ]
+    },
+    {
+      "id": "DVA03-002",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "Lambda・再試行",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "SQSをイベントソースとしてLambdaを起動している。メッセージ処理に失敗した場合、同じメッセージが再度処理される可能性を考慮してアプリケーションを実装する必要がある。最も適切な対応はどれか。",
+      "choices": [
+        "処理を冪等にし、同じメッセージを複数回受信しても結果が重複しないようにする",
+        "Lambdaのメモリを最大値に設定する",
+        "SQSのメッセージ保持期間を0秒にする",
+        "Lambdaのログ出力を無効にする"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "イベント駆動処理では再試行や重複配信が起こり得ます。処理済みIDの記録などにより冪等性を確保することが重要です。",
+      "whyNot": {
+        "B": "メモリ増加は処理性能に関係しますが、重複処理の防止にはなりません。",
+        "C": "メッセージ保持期間を0秒にはできず、失敗メッセージの処理方針にもなりません。",
+        "D": "ログ無効化は重複処理を防止しません。"
+      },
+      "tags": [
+        "Lambda",
+        "SQS",
+        "冪等性"
+      ]
+    },
+    {
+      "id": "DVA03-003",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "DynamoDB・アクセスパターン",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "DynamoDBテーブルで、パーティションキーの値が分かっており、そのキーに一致する項目を効率的に取得したい。使用する操作として最も適切なものはどれか。",
+      "choices": [
+        "Scan",
+        "Query",
+        "DescribeTable",
+        "BatchWriteItem"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "Queryはパーティションキーを指定して項目を検索する操作です。Scanはテーブルまたはインデックス全体を走査するため、通常は効率面で不利です。",
+      "whyNot": {
+        "A": "Scanはテーブル全体またはインデックス全体を走査します。",
+        "C": "DescribeTableはテーブル定義などの情報取得です。",
+        "D": "BatchWriteItemは複数項目の書き込み・削除に使用します。"
+      },
+      "tags": [
+        "DynamoDB",
+        "Query",
+        "Scan"
+      ]
+    },
+    {
+      "id": "DVA03-004",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "イベント駆動・S3",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "S3バケットへのオブジェクト作成を契機にLambdaを実行したい。S3イベント通知を設定する際に注意すべき点として最も適切なものはどれか。",
+      "choices": [
+        "Lambdaの実行ロールにs3:PutObjectだけを付与すれば、S3からの起動許可も自動的に付与される",
+        "Lambdaのリソースベースポリシーで、S3サービスプリンシパルからのInvokeFunctionを許可する",
+        "Lambdaを必ずVPC内に配置する",
+        "S3バケットとLambdaは必ず同じアカウントでなければならない"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "S3などのAWSサービスがLambdaを呼び出す場合、Lambda側のリソースベースポリシーで呼び出し元を許可する必要があります。実行ロールはLambdaコードが実行時にAWSリソースへアクセスする権限です。",
+      "whyNot": {
+        "A": "実行ロールと、Lambdaを呼び出すためのリソースベースポリシーは役割が異なります。",
+        "C": "S3イベント通知のためにLambdaをVPC内に配置する必要はありません。",
+        "D": "クロスアカウント構成も可能ですが、追加の権限設定が必要です。"
+      },
+      "tags": [
+        "S3",
+        "Lambda",
+        "リソースベースポリシー"
+      ]
+    },
+    {
+      "id": "DVA03-005",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "AWS SDK・認証情報",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "EC2上で実行するアプリケーションからAWS SDKを利用してS3へアクセスする。長期アクセスキーをコードに埋め込まずに認証する方法として最も適切なものはどれか。",
+      "choices": [
+        "IAMロールをEC2インスタンスに関連付ける",
+        "アクセスキーをソースコードに直接記述する",
+        "ルートユーザーの認証情報を環境変数に設定する",
+        "S3バケットをパブリックにする"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "EC2インスタンスプロファイルを通じてIAMロールの一時的な認証情報を取得できます。長期アクセスキーをコードや設定ファイルに保存する必要がありません。",
+      "whyNot": {
+        "B": "認証情報の漏えいリスクが高く、不適切です。",
+        "C": "ルートユーザーの認証情報をアプリケーションで使用すべきではありません。",
+        "D": "バケットを公開しても、認証された安全なアクセス方法にはなりません。"
+      },
+      "tags": [
+        "IAM",
+        "EC2",
+        "SDK"
+      ]
+    },
+    {
+      "id": "DVA03-006",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "API Gateway・検証",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "API Gatewayで受け付けるリクエストについて、必須項目の不足やデータ形式の誤りをバックエンド処理の前に検出したい。適切な機能はどれか。",
+      "choices": [
+        "API Gatewayのリクエストバリデーション",
+        "CloudWatch Logsの保持期間設定",
+        "Lambdaの予約済み同時実行数",
+        "S3のライフサイクルルール"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "API Gatewayのリクエストバリデーションを利用すると、モデルやパラメータ設定に基づいてリクエストを検証し、不正なリクエストをバックエンドに渡す前に拒否できます。",
+      "whyNot": {
+        "B": "ログの保持期間設定はリクエスト検証機能ではありません。",
+        "C": "同時実行数はLambdaの実行制御に関する設定です。",
+        "D": "S3オブジェクトの管理機能であり、APIリクエスト検証には使いません。"
+      },
+      "tags": [
+        "API Gateway",
+        "バリデーション"
+      ]
+    },
+    {
+      "id": "DVA03-007",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "IAM・実行ロール",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "Lambda関数がS3バケットからオブジェクトを読み取る必要がある。最小権限の原則に従った設定はどれか。",
+      "choices": [
+        "Lambdaの実行ロールに対象バケットのs3:GetObjectを必要な範囲で許可する",
+        "Lambdaの実行ロールにAdministratorAccessを付与する",
+        "S3バケットを全員に読み取り可能にする",
+        "Lambdaのリソースベースポリシーにs3:GetObjectを設定する"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "LambdaコードがS3を操作する権限は、Lambda実行ロールに付与します。対象バケット・オブジェクトに必要なアクションだけを許可するのが最小権限の原則です。",
+      "whyNot": {
+        "B": "過剰な権限付与です。",
+        "C": "バケットを公開する必要はありません。",
+        "D": "リソースベースポリシーは主にLambda関数を呼び出す主体の許可などに使われ、LambdaコードのS3アクセス権限は実行ロールで制御します。"
+      },
+      "tags": [
+        "IAM",
+        "Lambda",
+        "最小権限"
+      ]
+    },
+    {
+      "id": "DVA03-008",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "Secrets Manager",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "アプリケーションがデータベースの認証情報を利用する。認証情報を安全に保管し、定期的なローテーションも行いたい。最も適切なサービスはどれか。",
+      "choices": [
+        "Amazon S3",
+        "AWS Secrets Manager",
+        "Amazon CloudWatch",
+        "AWS CloudTrail"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "Secrets Managerはデータベース認証情報などのシークレットを安全に保管・取得でき、対応する構成ではローテーションも管理できます。",
+      "whyNot": {
+        "A": "S3はオブジェクトストレージであり、シークレット管理専用サービスではありません。",
+        "C": "CloudWatchは監視・ログ管理サービスです。",
+        "D": "CloudTrailはAPI操作の監査証跡を記録します。"
+      },
+      "tags": [
+        "Secrets Manager",
+        "認証情報"
+      ]
+    },
+    {
+      "id": "DVA03-009",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "KMS・暗号化",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "S3オブジェクトをSSE-KMSで暗号化している。Lambdaからそのオブジェクトを読み取るために必要となる可能性がある権限の組み合わせはどれか。",
+      "choices": [
+        "s3:GetObjectのみ",
+        "kms:Decryptのみ",
+        "s3:GetObjectとkms:Decrypt",
+        "s3:PutObjectとkms:GenerateDataKeyのみ"
+      ],
+      "answer": [
+        "C"
+      ],
+      "explanation": "オブジェクト取得にはS3のs3:GetObjectが必要です。SSE-KMSで暗号化されたオブジェクトの復号には、KMSキーに対するkms:Decrypt権限も必要です。キーポリシーなどの許可も確認します。",
+      "whyNot": {
+        "A": "KMSキーの復号権限が不足する場合があります。",
+        "B": "S3オブジェクトを取得する権限が不足しています。",
+        "D": "読み取り・復号の要件に対する適切な組み合わせではありません。"
+      },
+      "tags": [
+        "KMS",
+        "S3",
+        "IAM"
+      ]
+    },
+    {
+      "id": "DVA03-010",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "AIサービス・データ保護",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "アプリケーションからマネージドAIサービスへ機密データを送信する。通信経路をプライベートにし、ネットワーク経由の露出を抑えたい。検討すべき方法はどれか。",
+      "choices": [
+        "インターネットゲートウェイ経由でのみ接続する",
+        "対応するVPCエンドポイントを利用してプライベート接続する",
+        "AIサービスのアクセスキーをソースコードに埋め込む",
+        "CloudWatch Logsにリクエスト本文をすべて記録する"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "サービスが対応している場合、VPCエンドポイントを利用してAWSネットワーク内のプライベート接続を構成できます。送信データの取り扱い・学習利用・ログ記録などはサービスごとのプライバシー設定も確認します。",
+      "whyNot": {
+        "A": "パブリック経路を必須にする方法は要件に合いません。",
+        "C": "認証情報をコードに埋め込むのは不適切です。",
+        "D": "機密データをログに記録すると漏えいリスクを高めます。"
+      },
+      "tags": [
+        "AI",
+        "VPCエンドポイント",
+        "データ保護"
+      ]
+    },
+    {
+      "id": "DVA03-011",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "Lambda・バージョン・エイリアス",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "Lambda関数の新バージョンを公開し、本番トラフィックの一部だけを新バージョンへ段階的に移行したい。利用する機能はどれか。",
+      "choices": [
+        "Lambdaエイリアスと加重ルーティング",
+        "Lambdaの環境変数だけを変更する",
+        "CloudWatch Logsのサブスクリプションフィルター",
+        "S3のクロスリージョンレプリケーション"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "Lambdaエイリアスは関数バージョンを指し、加重ルーティングを利用するとトラフィックの一部を新バージョンに送る段階的デプロイが可能です。",
+      "whyNot": {
+        "B": "環境変数の変更だけではバージョン間のトラフィック配分はできません。",
+        "C": "ログ転送の機能です。",
+        "D": "S3オブジェクトの複製機能です。"
+      },
+      "tags": [
+        "Lambda",
+        "エイリアス",
+        "Canary"
+      ]
+    },
+    {
+      "id": "DVA03-012",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "CI/CD",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "ソースコードの変更を契機にビルドとテストを実行し、その後AWS環境へデプロイする一連の処理を管理したい。適切なサービスはどれか。",
+      "choices": [
+        "AWS CodePipeline",
+        "AWS CloudTrail",
+        "Amazon GuardDuty",
+        "AWS Config"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "CodePipelineはソース、ビルド、テスト、デプロイなどのステージをつなぐ継続的デリバリーサービスです。",
+      "whyNot": {
+        "B": "API操作の監査証跡を記録します。",
+        "C": "脅威検出サービスです。",
+        "D": "リソース設定の評価・記録を行います。"
+      },
+      "tags": [
+        "CodePipeline",
+        "CI/CD"
+      ]
+    },
+    {
+      "id": "DVA03-013",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "コンテナ・ECR",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "コンテナイメージをAWS上で保存・管理し、ECSから利用したい。適切なサービスはどれか。",
+      "choices": [
+        "Amazon ECR",
+        "Amazon EFS",
+        "Amazon SQS",
+        "AWS Secrets Manager"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "Amazon ECRはコンテナイメージを保存・管理するレジストリサービスです。ECSなどからイメージを取得して実行できます。",
+      "whyNot": {
+        "B": "EFSはファイルストレージです。",
+        "C": "SQSはメッセージキューです。",
+        "D": "Secrets Managerはシークレット管理サービスです。"
+      },
+      "tags": [
+        "ECR",
+        "ECS",
+        "コンテナ"
+      ]
+    },
+    {
+      "id": "DVA03-014",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "Lambdaテスト",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "Lambda関数のロジックをAWS上で実行する前に、イベント入力に対する処理を確認したい。Lambdaコンソールで利用できる機能はどれか。",
+      "choices": [
+        "テストイベントを作成して関数を呼び出す",
+        "S3バケットの静的ウェブサイトホスティングを有効にする",
+        "CloudTrailの証跡を削除する",
+        "IAMユーザーのパスワードポリシーを変更する"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "LambdaのテストイベントにJSON形式の入力を設定し、関数を呼び出して動作を確認できます。",
+      "whyNot": {
+        "B": "静的ウェブサイトホスティングはLambdaのテスト機能ではありません。",
+        "C": "監査証跡の削除はテスト方法ではありません。",
+        "D": "IAMユーザーのパスワードポリシーはLambda関数のテストとは無関係です。"
+      },
+      "tags": [
+        "Lambda",
+        "テストイベント"
+      ]
+    },
+    {
+      "id": "DVA03-015",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "CloudWatch Logs",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "Lambda関数で発生した例外の詳細を確認したい。最初に確認する場所として最も適切なものはどれか。",
+      "choices": [
+        "CloudWatch Logsの該当Lambdaロググループ",
+        "AWS Billingコンソールのみ",
+        "S3のバケットACL",
+        "IAMユーザーのサインイン履歴のみ"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "Lambdaの標準出力・標準エラーなどのログは、適切な実行ロール権限があればCloudWatch Logsに出力されます。該当関数のロググループやログストリームを確認します。",
+      "whyNot": {
+        "B": "請求情報はアプリケーション例外の詳細ログを確認する場所ではありません。",
+        "C": "S3 ACLはLambdaの例外ログの確認場所ではありません。",
+        "D": "サインイン履歴はLambda実行時の例外調査には通常適しません。"
+      },
+      "tags": [
+        "CloudWatch",
+        "Lambda",
+        "ログ"
+      ]
+    },
+    {
+      "id": "DVA03-016",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "Lambda・タイムアウト",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "Lambda関数が外部APIの応答を待つ間にタイムアウトする。処理時間の内訳を調査し、ボトルネックを特定するために有効な方法はどれか。",
+      "choices": [
+        "AWS X-Rayなどでトレースを取得し、処理区間ごとの所要時間を確認する",
+        "Lambdaの関数名を変更する",
+        "S3のバージョニングを有効にする",
+        "IAMユーザーのアクセスキーを再発行する"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "X-Rayなどの分散トレーシングを利用すると、サービス間の呼び出しや処理区間の所要時間を可視化し、遅延箇所の特定に役立ちます。",
+      "whyNot": {
+        "B": "関数名の変更は処理時間の分析になりません。",
+        "C": "S3のバージョニングはオブジェクト管理機能です。",
+        "D": "アクセスキーの再発行は遅延分析とは無関係です。"
+      },
+      "tags": [
+        "X-Ray",
+        "トレース",
+        "パフォーマンス"
+      ]
+    },
+    {
+      "id": "DVA03-017",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "SQS・可視性タイムアウト",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "SQSキューのメッセージをLambdaで処理している。処理中のメッセージが別のコンシューマーに再配信されないようにする設定はどれか。",
+      "choices": [
+        "可視性タイムアウト",
+        "メッセージ属性",
+        "キュー名",
+        "デッドレターキューの保持期間"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "可視性タイムアウトの間、受信済みメッセージは他のコンシューマーから見えなくなります。処理時間に対して適切な値に設定する必要があります。",
+      "whyNot": {
+        "B": "メッセージ属性はメッセージに付随するメタデータです。",
+        "C": "キュー名はメッセージの再配信制御に関係しません。",
+        "D": "DLQの保持期間は失敗メッセージの保管に関する設定です。"
+      },
+      "tags": [
+        "SQS",
+        "可視性タイムアウト"
+      ]
+    },
+    {
+      "id": "DVA03-018",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "Lambda・同時実行",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "特定のLambda関数が急増したリクエストによって他のLambda関数の実行余力を圧迫しないようにしたい。関数単位で同時実行数の上限を設定する機能はどれか。",
+      "choices": [
+        "予約済み同時実行数",
+        "プロビジョニング済み同時実行数",
+        "Lambdaレイヤー",
+        "関数URL"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "予約済み同時実行数は関数に割り当てる同時実行数を予約し、同時にその関数が使用できる上限を設定します。他の関数の同時実行枠を保護する用途にも使えます。",
+      "whyNot": {
+        "B": "プロビジョニング済み同時実行数は初期化済み実行環境を事前に用意し、コールドスタートを抑える機能です。",
+        "C": "レイヤーは共通ライブラリなどをパッケージ化する機能です。",
+        "D": "関数URLはHTTPSエンドポイントを提供する機能です。"
+      },
+      "tags": [
+        "Lambda",
+        "同時実行"
+      ]
+    },
+    {
+      "id": "DVA03-019",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "IAM・ポリシー評価",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "IAMユーザーにアクションを許可するアイデンティティベースポリシーがある。しかし、同じ操作が明示的なDenyを含む別の適用ポリシーで拒否されている。最終的な評価はどうなるか。",
+      "choices": [
+        "Allowが優先される",
+        "明示的なDenyが優先される",
+        "ポリシーの作成日時が新しい方が優先される",
+        "ランダムに決まる"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "AWSのポリシー評価では、明示的なDenyはAllowより優先されます。適用されるポリシーの種類や組織・境界の制約も含めて評価します。",
+      "whyNot": {
+        "A": "明示的なDenyはAllowより優先されます。",
+        "C": "作成日時で優先順位は決まりません。",
+        "D": "評価は決められたルールに従います。"
+      },
+      "tags": [
+        "IAM",
+        "明示的Deny"
+      ]
+    },
+    {
+      "id": "DVA03-020",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "設定管理",
+      "type": "single",
+      "difficulty": "標準",
+      "question": "アプリケーションの環境ごとに異なる設定値を管理し、デプロイし直さずに設定を変更したい。機能フラグや動的な設定管理も行いたい場合、適切なサービスはどれか。",
+      "choices": [
+        "AWS AppConfig",
+        "Amazon CloudWatch Metrics",
+        "Amazon ECR",
+        "AWS CloudTrail"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "AWS AppConfigはアプリケーション設定や機能フラグを管理し、実行中のアプリケーションへ安全に設定を展開する用途に利用できます。",
+      "whyNot": {
+        "B": "メトリクス監視のサービスです。",
+        "C": "コンテナイメージレジストリです。",
+        "D": "API操作の監査証跡を記録します。"
+      },
+      "tags": [
+        "AppConfig",
+        "設定管理"
+      ]
+    },
+    {
+      "id": "DVA03-021",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "Lambda実行環境",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "Lambda関数が外部APIから大量のデータを取得します。毎回の実行で接続確立に時間がかかるため、処理時間を短縮したい場合の推奨方法はどれですか。",
+      "choices": [
+        "ハンドラー内で毎回HTTPクライアントを生成する",
+        "実行環境の再利用を考慮し、ハンドラー外で接続クライアントを初期化する",
+        "関数のタイムアウトを最小値にする",
+        "Lambda関数を必ずコンテナイメージでデプロイする"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "実行環境が再利用される場合に備え、SDKクライアントや接続プールなどをハンドラー外で初期化すると、呼び出し間で再利用でき、初期化コストを抑えられます。",
+      "whyNot": {
+        "A": "この選択肢は今回の要件に対する最適な方法ではありません。ハンドラー内で毎回HTTPクライアントを生成する。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。関数のタイムアウトを最小値にする。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。Lambda関数を必ずコンテナイメージでデプロイする。"
+      },
+      "tags": [
+        "Lambda実行環境"
+      ]
+    },
+    {
+      "id": "DVA03-022",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "DynamoDBアクセスパターン",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "DynamoDBで、ユーザーIDを指定してそのユーザーの注文を作成日時の新しい順に取得したい。適切なテーブル設計はどれですか。",
+      "choices": [
+        "注文IDだけをパーティションキーにする",
+        "ユーザーIDをパーティションキー、作成日時をソートキーにする",
+        "作成日時をパーティションキーにし、全件Scanする",
+        "ユーザーIDを属性に保存し、毎回Scanする"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "ユーザーIDをパーティションキー、作成日時をソートキーにすると、Queryでユーザー単位の注文を効率よく取得し、ソートキーで順序を指定できます。",
+      "whyNot": {
+        "A": "この選択肢は今回の要件に対する最適な方法ではありません。注文IDだけをパーティションキーにする。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。作成日時をパーティションキーにし、全件Scanする。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。ユーザーIDを属性に保存し、毎回Scanする。"
+      },
+      "tags": [
+        "DynamoDBアクセスパターン"
+      ]
+    },
+    {
+      "id": "DVA03-023",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "DynamoDBキャッシュ",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "読み取り頻度が高く、同じDynamoDB項目が繰り返し参照されます。データの更新頻度は低く、読み取りレイテンシーと読み取りコストを下げたい場合に適したサービスはどれですか。",
+      "choices": [
+        "Amazon DynamoDB Accelerator (DAX)",
+        "AWS Glue",
+        "Amazon Inspector",
+        "AWS DataSync"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "DAXはDynamoDB向けのインメモリキャッシュで、読み取り負荷の高いワークロードのレイテンシーと読み取り負荷を低減できます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Glue。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon Inspector。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。AWS DataSync。"
+      },
+      "tags": [
+        "DynamoDBキャッシュ"
+      ]
+    },
+    {
+      "id": "DVA03-024",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "S3イベント通知",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "S3へのオブジェクトアップロードを契機にLambdaを実行します。同じオブジェクトのイベントが重複して届く可能性を考慮した設計として適切なのはどれですか。",
+      "choices": [
+        "重複イベントは発生しない前提で実装する",
+        "処理済みオブジェクトを記録し、冪等性を確保する",
+        "Lambdaのメモリを最大にする",
+        "イベント通知をCloudWatch Logsに変更する"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "イベント通知や非同期処理では重複配信が起こり得ます。オブジェクトキーやバージョンIDなどを使って処理済みを判定し、同じイベントを複数回処理しても結果が壊れない設計にします。",
+      "whyNot": {
+        "A": "この選択肢は今回の要件に対する最適な方法ではありません。重複イベントは発生しない前提で実装する。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。Lambdaのメモリを最大にする。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。イベント通知をCloudWatch Logsに変更する。"
+      },
+      "tags": [
+        "S3イベント通知"
+      ]
+    },
+    {
+      "id": "DVA03-025",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "Step Functions",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "複数のLambda処理を順番に実行し、失敗時の再試行や分岐を視覚的に管理したい。最も適切なサービスはどれですか。",
+      "choices": [
+        "Amazon EventBridge Scheduler",
+        "AWS Step Functions",
+        "AWS CloudFormation",
+        "Amazon CloudFront"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "Step Functionsはステートマシンでワークフローを定義し、順次実行、分岐、並列処理、再試行、エラー処理を管理できます。",
+      "whyNot": {
+        "A": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon EventBridge Scheduler。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。AWS CloudFormation。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon CloudFront。"
+      },
+      "tags": [
+        "Step Functions"
+      ]
+    },
+    {
+      "id": "DVA03-026",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "EventBridge",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "複数のAWSサービスや独自アプリケーションから発生するイベントを、イベント内容に応じて複数のターゲットへ振り分けたい。適切なサービスはどれですか。",
+      "choices": [
+        "Amazon EventBridge",
+        "Amazon EBS",
+        "AWS Secrets Manager",
+        "Amazon EFS"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "EventBridgeはイベントバスとルールを使い、イベントパターンに一致するイベントをLambda、SQSなどのターゲットへルーティングできます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon EBS。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Secrets Manager。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon EFS。"
+      },
+      "tags": [
+        "EventBridge"
+      ]
+    },
+    {
+      "id": "DVA03-027",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "SQS可視性タイムアウト",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "SQSメッセージを処理するLambdaの処理時間が、可視性タイムアウトを超えることがあります。重複処理を防ぐために見直すべき設定はどれですか。",
+      "choices": [
+        "キューのメッセージ保持期間",
+        "可視性タイムアウトを処理時間より十分長く設定する",
+        "メッセージの最大サイズを小さくする",
+        "デッドレターキューを削除する"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "処理中に可視性タイムアウトが切れると、メッセージが再び可視化され別のコンシューマーに配信される可能性があります。処理時間を考慮して十分な値に設定します。",
+      "whyNot": {
+        "A": "この選択肢は今回の要件に対する最適な方法ではありません。キューのメッセージ保持期間。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。メッセージの最大サイズを小さくする。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。デッドレターキューを削除する。"
+      },
+      "tags": [
+        "SQS可視性タイムアウト"
+      ]
+    },
+    {
+      "id": "DVA03-028",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "API Gatewayスロットリング",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "公開APIへの急激なリクエスト増加により、バックエンドLambdaが過負荷になることを防ぎたい。API Gatewayで利用する機能はどれですか。",
+      "choices": [
+        "ステージキャッシュのみ",
+        "スロットリング設定によるレート制限とバースト制限",
+        "カスタムドメイン名",
+        "アクセスログの無効化"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "API Gatewayのスロットリングでは、一定期間あたりのリクエストレートと一時的なバースト数を制限し、バックエンドを保護できます。",
+      "whyNot": {
+        "A": "この選択肢は今回の要件に対する最適な方法ではありません。ステージキャッシュのみ。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。カスタムドメイン名。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。アクセスログの無効化。"
+      },
+      "tags": [
+        "API Gatewayスロットリング"
+      ]
+    },
+    {
+      "id": "DVA03-029",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "Aurora接続管理",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "LambdaからAmazon Auroraへ大量の短時間接続が発生し、データベースの接続数が枯渇します。接続管理を改善するサービスはどれですか。",
+      "choices": [
+        "Amazon RDS Proxy",
+        "Amazon Route 53 Resolver",
+        "AWS CloudTrail Lake",
+        "Amazon ECR"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "RDS Proxyはデータベース接続をプール・共有し、Lambdaなど頻繁に接続を作成するアプリケーションの接続管理を改善します。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon Route 53 Resolver。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。AWS CloudTrail Lake。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon ECR。"
+      },
+      "tags": [
+        "Aurora接続管理"
+      ]
+    },
+    {
+      "id": "DVA03-030",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "AWSサービスによる開発",
+      "topic": "Kinesisストリーミング",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "大量のストリーミングデータをほぼリアルタイムで取り込み、複数のコンシューマーで処理したい。適切なサービスはどれですか。",
+      "choices": [
+        "Amazon Kinesis Data Streams",
+        "Amazon S3 Glacier Deep Archive",
+        "AWS Artifact",
+        "Amazon FSx"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "Kinesis Data Streamsはストリーミングデータを取り込み、複数のコンシューマーでリアルタイムに処理する用途に適しています。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon S3 Glacier Deep Archive。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Artifact。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon FSx。"
+      },
+      "tags": [
+        "Kinesisストリーミング"
+      ]
+    },
+    {
+      "id": "DVA03-031",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "IAMロール",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "EC2上のアプリケーションからS3へアクセスさせたい。アクセスキーをソースコードや設定ファイルに保存せずに権限を付与する方法はどれですか。",
+      "choices": [
+        "開発者個人のアクセスキーを配置する",
+        "EC2インスタンスプロファイルにIAMロールを関連付ける",
+        "S3バケットをパブリックにする",
+        "ルートユーザーのアクセスキーを利用する"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "EC2にIAMロールを割り当てると、一時的な認証情報が提供され、長期アクセスキーをアプリケーションに保存せずにAWS APIを呼び出せます。",
+      "whyNot": {
+        "A": "この選択肢は今回の要件に対する最適な方法ではありません。開発者個人のアクセスキーを配置する。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。S3バケットをパブリックにする。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。ルートユーザーのアクセスキーを利用する。"
+      },
+      "tags": [
+        "IAMロール"
+      ]
+    },
+    {
+      "id": "DVA03-032",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "Secrets Manager",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "データベースの認証情報をアプリケーションから安全に取得し、定期的に自動ローテーションしたい。適切なサービスはどれですか。",
+      "choices": [
+        "AWS Secrets Manager",
+        "Amazon CloudWatch",
+        "AWS Config",
+        "Amazon SQS"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "Secrets Managerはデータベース認証情報などのシークレットを保管し、対応する構成ではローテーションを自動化できます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon CloudWatch。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Config。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon SQS。"
+      },
+      "tags": [
+        "Secrets Manager"
+      ]
+    },
+    {
+      "id": "DVA03-033",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "Parameter Store",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "アプリケーションの設定値や暗号化が必要なパラメータを階層的に管理し、AWSサービスから取得したい。適切なサービスはどれですか。",
+      "choices": [
+        "AWS Systems Manager Parameter Store",
+        "Amazon Inspector",
+        "AWS WAF",
+        "AWS DMS"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "Parameter Storeは設定値やSecureStringパラメータを階層的に保存・管理し、IAMでアクセス制御できます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon Inspector。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。AWS WAF。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。AWS DMS。"
+      },
+      "tags": [
+        "Parameter Store"
+      ]
+    },
+    {
+      "id": "DVA03-034",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "KMS暗号化",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "S3に保存するオブジェクトをAWS KMSのカスタマーマネージドキーで暗号化し、キー利用権限を細かく制御したい。利用する暗号化方式はどれですか。",
+      "choices": [
+        "SSE-S3",
+        "SSE-KMS",
+        "クライアント側圧縮",
+        "TLSのみ"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "SSE-KMSはKMSキーを使ったサーバー側暗号化です。カスタマーマネージドキーを利用すると、キーポリシーやIAMポリシーでキー利用を制御できます。",
+      "whyNot": {
+        "A": "この選択肢は今回の要件に対する最適な方法ではありません。SSE-S3。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。クライアント側圧縮。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。TLSのみ。"
+      },
+      "tags": [
+        "KMS暗号化"
+      ]
+    },
+    {
+      "id": "DVA03-035",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "IAM最小権限",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "Lambda関数が特定のS3バケット内の特定プレフィックスだけを読み取る必要があります。最も適切なIAMポリシーはどれですか。",
+      "choices": [
+        "s3:*を全リソースに許可する",
+        "必要なs3:GetObjectだけを対象バケットの対象プレフィックスに許可する",
+        "AdministratorAccessを付与する",
+        "すべてのS3アクセスを匿名許可する"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "最小権限の原則に従い、必要なアクションとリソースだけを許可します。オブジェクト単位のアクセスではARNのプレフィックスも限定します。",
+      "whyNot": {
+        "A": "この選択肢は今回の要件に対する最適な方法ではありません。s3:*を全リソースに許可する。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。AdministratorAccessを付与する。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。すべてのS3アクセスを匿名許可する。"
+      },
+      "tags": [
+        "IAM最小権限"
+      ]
+    },
+    {
+      "id": "DVA03-036",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "Cognito認証",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "モバイルアプリのユーザーにサインアップ、サインイン機能を提供し、認証後にアプリケーションAPIへアクセスさせたい。ユーザー認証に適したサービスはどれですか。",
+      "choices": [
+        "Amazon Cognito User Pools",
+        "AWS CloudFormation",
+        "Amazon EFS",
+        "AWS CodeArtifact"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "Cognito User Poolsはアプリケーションユーザーのサインアップやサインイン、トークン発行などを提供します。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。AWS CloudFormation。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon EFS。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。AWS CodeArtifact。"
+      },
+      "tags": [
+        "Cognito認証"
+      ]
+    },
+    {
+      "id": "DVA03-037",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "VPCエンドポイント",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "プライベートサブネット内のアプリケーションからS3へアクセスしたい。インターネットやNAT Gatewayを経由させずに接続する方法はどれですか。",
+      "choices": [
+        "S3用のGateway VPC Endpointを作成する",
+        "インスタンスにパブリックIPを付与する",
+        "セキュリティグループで全通信を許可する",
+        "インターネットゲートウェイを削除するだけにする"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "S3のGateway VPC Endpointをルートテーブルに関連付けることで、VPCからS3への通信をAWSネットワーク内で行えます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。インスタンスにパブリックIPを付与する。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。セキュリティグループで全通信を許可する。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。インターネットゲートウェイを削除するだけにする。"
+      },
+      "tags": [
+        "VPCエンドポイント"
+      ]
+    },
+    {
+      "id": "DVA03-038",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "CloudTrail",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "AWSアカウント内で誰がどのAPI操作を実行したかを監査したい。利用するサービスはどれですか。",
+      "choices": [
+        "AWS CloudTrail",
+        "Amazon CloudWatch Metrics",
+        "AWS X-Ray",
+        "AWS Trusted Advisor"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "CloudTrailはAWSアカウントのAPIアクティビティを記録し、操作主体やイベント内容の監査に利用できます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon CloudWatch Metrics。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。AWS X-Ray。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Trusted Advisor。"
+      },
+      "tags": [
+        "CloudTrail"
+      ]
+    },
+    {
+      "id": "DVA03-039",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "WAF",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "WebアプリケーションをSQLインジェクションやクロスサイトスクリプティングなどの一般的なWeb攻撃から保護したい。適切なサービスはどれですか。",
+      "choices": [
+        "AWS WAF",
+        "AWS CloudTrail",
+        "Amazon EBS",
+        "AWS Backup"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "AWS WAFはWeb ACLとルールを使い、HTTP/HTTPSリクエストを検査して一般的なWeb攻撃パターンなどをブロックできます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。AWS CloudTrail。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon EBS。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Backup。"
+      },
+      "tags": [
+        "WAF"
+      ]
+    },
+    {
+      "id": "DVA03-040",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "セキュリティ",
+      "topic": "AIサービス利用時の保護",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "生成AIを利用するアプリケーションで、入力データに個人情報が含まれる可能性があります。実装時の対応として最も適切なのはどれですか。",
+      "choices": [
+        "入力内容を無条件ですべて外部サービスへ送信する",
+        "必要なデータだけを送信し、機密情報の検出・マスキングやアクセス制御を組み合わせる",
+        "プロンプトに秘密情報を含めてモデルに隠すよう指示するだけにする",
+        "ログを無制限に保存する"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "データ最小化を基本に、機密情報の検出・マスキング、アクセス制御、ログ管理などを組み合わせて情報漏えいリスクを低減します。",
+      "whyNot": {
+        "A": "この選択肢は今回の要件に対する最適な方法ではありません。入力内容を無条件ですべて外部サービスへ送信する。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。プロンプトに秘密情報を含めてモデルに隠すよう指示するだけにする。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。ログを無制限に保存する。"
+      },
+      "tags": [
+        "AIサービス利用時の保護"
+      ]
+    },
+    {
+      "id": "DVA03-041",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "CodePipeline",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "ソースコードの変更を契機に、ビルド、テスト、デプロイを自動実行するCI/CDパイプラインを構築したい。中心となるサービスはどれですか。",
+      "choices": [
+        "AWS CodePipeline",
+        "Amazon Athena",
+        "AWS Budgets",
+        "Amazon Route 53"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "CodePipelineはソース、ビルド、テスト、デプロイなどのステージをつなぐ継続的デリバリーサービスです。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon Athena。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Budgets。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon Route 53。"
+      },
+      "tags": [
+        "CodePipeline"
+      ]
+    },
+    {
+      "id": "DVA03-042",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "CodeBuild",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "CI/CDパイプラインでソースコードのコンパイルや単体テストを実行したい。適切なサービスはどれですか。",
+      "choices": [
+        "AWS CodeBuild",
+        "AWS CodeDeploy",
+        "Amazon CloudFront",
+        "AWS Organizations"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "CodeBuildはソースコードのビルドやテストをマネージド環境で実行するサービスです。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。AWS CodeDeploy。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon CloudFront。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Organizations。"
+      },
+      "tags": [
+        "CodeBuild"
+      ]
+    },
+    {
+      "id": "DVA03-043",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "CodeDeployデプロイ方式",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "EC2上のアプリケーションを更新する際、旧バージョンと新バージョンを並行稼働させ、トラフィックを段階的に切り替えたい。適切な方式はどれですか。",
+      "choices": [
+        "インプレースデプロイのみ",
+        "Blue/Greenデプロイ",
+        "毎回インスタンスを手動削除する",
+        "S3静的ウェブサイトホスティング"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "Blue/Greenデプロイでは新環境を用意して検証した後にトラフィックを切り替えられ、問題があれば旧環境へ戻しやすくなります。",
+      "whyNot": {
+        "A": "この選択肢は今回の要件に対する最適な方法ではありません。インプレースデプロイのみ。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。毎回インスタンスを手動削除する。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。S3静的ウェブサイトホスティング。"
+      },
+      "tags": [
+        "CodeDeployデプロイ方式"
+      ]
+    },
+    {
+      "id": "DVA03-044",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "Lambdaエイリアス",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "Lambda関数のバージョンを発行し、本番トラフィックの一部だけを新バージョンへ送って検証したい。利用する機能はどれですか。",
+      "choices": [
+        "Lambdaエイリアスの加重ルーティング",
+        "Lambda関数名の変更",
+        "CloudWatch Logsの保持期間",
+        "S3ライフサイクルルール"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "Lambdaエイリアスは複数のバージョンを参照でき、加重エイリアスを使ってトラフィックを段階的に新バージョンへ移行できます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。Lambda関数名の変更。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。CloudWatch Logsの保持期間。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。S3ライフサイクルルール。"
+      },
+      "tags": [
+        "Lambdaエイリアス"
+      ]
+    },
+    {
+      "id": "DVA03-045",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "SAM",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "Lambdaを中心とするサーバーレスアプリケーションのリソースを簡潔に定義し、ローカルでビルドやテストを行いたい。適切なフレームワークはどれですか。",
+      "choices": [
+        "AWS Serverless Application Model (SAM)",
+        "AWS Snowball",
+        "Amazon QuickSight",
+        "AWS Direct Connect"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "AWS SAMはサーバーレスアプリケーション向けのIaCフレームワークで、テンプレート定義やローカルビルド・テストを支援します。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Snowball。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon QuickSight。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Direct Connect。"
+      },
+      "tags": [
+        "SAM"
+      ]
+    },
+    {
+      "id": "DVA03-046",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "CloudFormation変更セット",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "CloudFormationスタックを更新する前に、変更によって追加・変更・削除されるリソースを確認したい。利用する機能はどれですか。",
+      "choices": [
+        "変更セット",
+        "スタックポリシーの削除",
+        "CloudTrail Insights",
+        "AWS Shield Advanced"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "変更セットを作成すると、スタック更新を実行する前に予定される変更内容を確認できます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。スタックポリシーの削除。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。CloudTrail Insights。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Shield Advanced。"
+      },
+      "tags": [
+        "CloudFormation変更セット"
+      ]
+    },
+    {
+      "id": "DVA03-047",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "Parameter Store環境分離",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "開発環境と本番環境で異なる接続先URLを利用します。アプリケーションコードを変更せず環境ごとの設定を管理する方法はどれですか。",
+      "choices": [
+        "環境ごとのパラメータパスをParameter Storeに作成する",
+        "本番URLをソースコードに直接記述する",
+        "全環境で同じ値を使う",
+        "CloudWatch LogsにURLを保存する"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "環境ごとにパラメータを分け、実行環境やデプロイ設定に応じて参照先を切り替えることで、コードと設定を分離できます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。本番URLをソースコードに直接記述する。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。全環境で同じ値を使う。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。CloudWatch LogsにURLを保存する。"
+      },
+      "tags": [
+        "Parameter Store環境分離"
+      ]
+    },
+    {
+      "id": "DVA03-048",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "テスト戦略",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "関数の個々のロジックをAWSサービスに接続せず検証したい。最も適したテストはどれですか。",
+      "choices": [
+        "単体テスト",
+        "本番負荷テスト",
+        "災害復旧テスト",
+        "受け入れテストのみ"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "単体テストは小さなコード単位を分離して検証するため、依存サービスをモック化してロジックを効率よく確認できます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。本番負荷テスト。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。災害復旧テスト。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。受け入れテストのみ。"
+      },
+      "tags": [
+        "テスト戦略"
+      ]
+    },
+    {
+      "id": "DVA03-049",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "Lambda環境変数",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "Lambda関数の環境変数に保存した機密情報を保護したい。適切な対応はどれですか。",
+      "choices": [
+        "機密情報を平文で環境変数に保存し、誰でも関数設定を閲覧可能にする",
+        "Secrets ManagerやParameter StoreのSecureStringを利用し、IAMで取得権限を制御する",
+        "ソースコードに埋め込む",
+        "CloudWatch Logsへ出力して管理する"
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "機密情報は専用のシークレット管理サービスに保存し、実行ロールの権限を最小限にします。環境変数は非機密の設定値に利用するのが基本です。",
+      "whyNot": {
+        "A": "この選択肢は今回の要件に対する最適な方法ではありません。機密情報を平文で環境変数に保存し、誰でも関数設定を閲覧可能にする。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。ソースコードに埋め込む。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。CloudWatch Logsへ出力して管理する。"
+      },
+      "tags": [
+        "Lambda環境変数"
+      ]
+    },
+    {
+      "id": "DVA03-050",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "テストとデプロイ",
+      "topic": "ECRイメージ",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "コンテナイメージを利用するLambda関数をデプロイします。コンテナイメージの保管先として適切なサービスはどれですか。",
+      "choices": [
+        "Amazon Elastic Container Registry (ECR)",
+        "Amazon EFS",
+        "Amazon S3 Glacier",
+        "AWS Artifact"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "LambdaのコンテナイメージはAmazon ECRに保存し、関数作成時にイメージURIを指定します。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon EFS。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon S3 Glacier。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Artifact。"
+      },
+      "tags": [
+        "ECRイメージ"
+      ]
+    },
+    {
+      "id": "DVA03-051",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "CloudWatch Logs Insights",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "Lambdaのログから特定のエラー文字列を含むログイベントを検索・集計したい。適切な機能はどれですか。",
+      "choices": [
+        "CloudWatch Logs Insights",
+        "AWS CloudFormation Drift Detection",
+        "Amazon S3 Inventory",
+        "AWS License Manager"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "CloudWatch Logs Insightsはロググループに対してクエリを実行し、ログの検索、集計、分析を行えます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。AWS CloudFormation Drift Detection。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon S3 Inventory。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。AWS License Manager。"
+      },
+      "tags": [
+        "CloudWatch Logs Insights"
+      ]
+    },
+    {
+      "id": "DVA03-052",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "X-Rayトレース",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "マイクロサービス間のリクエストについて、どのサービスで遅延が発生しているかを追跡したい。適切なサービスはどれですか。",
+      "choices": [
+        "AWS X-Ray",
+        "AWS Artifact",
+        "Amazon EBS Snapshots",
+        "AWS Backup"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "X-Rayは分散トレーシングを提供し、リクエストが通過したサービスや処理時間、エラー箇所の分析に役立ちます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Artifact。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。Amazon EBS Snapshots。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Backup。"
+      },
+      "tags": [
+        "X-Rayトレース"
+      ]
+    },
+    {
+      "id": "DVA03-053",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "Lambdaメモリ最適化",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "Lambda関数の実行時間を短縮したい。メモリ設定を変更した場合の説明として正しいものはどれですか。",
+      "choices": [
+        "メモリを増やすと割り当てられるCPU性能も増える",
+        "メモリを増やしてもCPU性能は常に固定である",
+        "メモリ設定は実行時間に影響しない",
+        "メモリを増やすとタイムアウト値も自動で増える"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "Lambdaではメモリ割り当てに応じてCPUなどの計算リソースも増加します。ワークロードに応じて計測し、コストと実行時間のバランスを調整します。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。メモリを増やしてもCPU性能は常に固定である。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。メモリ設定は実行時間に影響しない。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。メモリを増やすとタイムアウト値も自動で増える。"
+      },
+      "tags": [
+        "Lambdaメモリ最適化"
+      ]
+    },
+    {
+      "id": "DVA03-054",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "Lambda同時実行数",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "特定のLambda関数が大量の同時実行を行い、下流データベースに過剰な負荷をかけています。関数の同時実行数を制限する設定はどれですか。",
+      "choices": [
+        "予約済み同時実行数",
+        "Lambdaレイヤー",
+        "デプロイパッケージサイズ",
+        "関数URL"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "予約済み同時実行数を設定すると、その関数が利用できる同時実行数の上限を制御できます。下流サービスの保護にも役立ちます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。Lambdaレイヤー。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。デプロイパッケージサイズ。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。関数URL。"
+      },
+      "tags": [
+        "Lambda同時実行数"
+      ]
+    },
+    {
+      "id": "DVA03-055",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "SQS DLQ",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "SQSのメッセージが何度も処理に失敗しています。失敗したメッセージを通常の処理キューから分離して調査したい。利用する機能はどれですか。",
+      "choices": [
+        "デッドレターキュー (DLQ)",
+        "S3 Transfer Acceleration",
+        "CloudFront Functions",
+        "EBSスナップショット"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "DLQを設定し、maxReceiveCountを超えて処理に失敗したメッセージを退避させることで、原因調査や再処理を行いやすくなります。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。S3 Transfer Acceleration。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。CloudFront Functions。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。EBSスナップショット。"
+      },
+      "tags": [
+        "SQS DLQ"
+      ]
+    },
+    {
+      "id": "DVA03-056",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "DynamoDBスロットリング",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "DynamoDBへのリクエストでスロットリングが発生しています。原因を調査する際に確認すべきものはどれですか。",
+      "choices": [
+        "ホットパーティションやアクセスパターン、容量設定",
+        "S3バケットのバージョニング",
+        "CloudFrontのキャッシュキーのみ",
+        "IAMユーザーの表示名"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "特定のパーティションキーにアクセスが集中するホットパーティションや、プロビジョンド容量・オンデマンド設定などを確認します。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。S3バケットのバージョニング。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。CloudFrontのキャッシュキーのみ。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。IAMユーザーの表示名。"
+      },
+      "tags": [
+        "DynamoDBスロットリング"
+      ]
+    },
+    {
+      "id": "DVA03-057",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "CloudWatchアラーム",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "Lambdaのエラー率が一定のしきい値を超えた場合に通知したい。適切な仕組みはどれですか。",
+      "choices": [
+        "CloudWatchメトリクスアラームとAmazon SNS通知",
+        "S3ライフサイクルルール",
+        "AWS Artifactレポート",
+        "Route 53ドメイン登録"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "CloudWatchアラームでErrorsなどのメトリクスを監視し、アラーム状態への遷移をSNSトピックなどへ通知できます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。S3ライフサイクルルール。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。AWS Artifactレポート。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。Route 53ドメイン登録。"
+      },
+      "tags": [
+        "CloudWatchアラーム"
+      ]
+    },
+    {
+      "id": "DVA03-058",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "Lambdaコールドスタート",
+      "type": "single",
+      "difficulty": "応用",
+      "question": "Lambda関数の初回呼び出し時の初期化遅延を抑え、予測可能な低レイテンシーを実現したい。適切な機能はどれですか。",
+      "choices": [
+        "Provisioned Concurrency",
+        "Reserved Concurrencyだけを設定する",
+        "CloudWatch Logsの保持期間を延ばす",
+        "Lambda関数の説明文を変更する"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "Provisioned Concurrencyは事前に実行環境を初期化しておき、コールドスタートによる遅延を抑える機能です。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。Reserved Concurrencyだけを設定する。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。CloudWatch Logsの保持期間を延ばす。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。Lambda関数の説明文を変更する。"
+      },
+      "tags": [
+        "Lambdaコールドスタート"
+      ]
+    },
+    {
+      "id": "DVA03-059",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "S3ライフサイクル",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "アクセス頻度が低くなったS3オブジェクトを一定期間後に低コストのストレージクラスへ移行したい。利用する機能はどれですか。",
+      "choices": [
+        "S3ライフサイクルルール",
+        "S3イベント通知のみ",
+        "S3 Transfer Acceleration",
+        "S3静的ウェブサイトホスティング"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "S3ライフサイクルルールを設定すると、オブジェクトの経過日数などに基づいてストレージクラス移行や削除を自動化できます。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。S3イベント通知のみ。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。S3 Transfer Acceleration。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。S3静的ウェブサイトホスティング。"
+      },
+      "tags": [
+        "S3ライフサイクル"
+      ]
+    },
+    {
+      "id": "DVA03-060",
+      "cert": "DVA",
+      "examVersion": "DVA-C03",
+      "domain": "トラブルシューティングと最適化",
+      "topic": "コスト最適化",
+      "type": "single",
+      "difficulty": "基礎",
+      "question": "開発環境のEC2インスタンスが夜間や休日に利用されていません。コストを削減するためのシンプルな方法はどれですか。",
+      "choices": [
+        "利用しない時間帯にインスタンスをスケジュール停止する",
+        "インスタンスタイプを最大サイズにする",
+        "すべてのログを無期限保存する",
+        "常に複数AZで同じ開発環境を稼働させる"
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "利用しない時間帯に開発環境を停止することで、稼働時間に応じたEC2利用料金を削減できます。停止できない要件がないか確認したうえで自動化します。",
+      "whyNot": {
+        "B": "この選択肢は今回の要件に対する最適な方法ではありません。インスタンスタイプを最大サイズにする。",
+        "C": "この選択肢は今回の要件に対する最適な方法ではありません。すべてのログを無期限保存する。",
+        "D": "この選択肢は今回の要件に対する最適な方法ではありません。常に複数AZで同じ開発環境を稼働させる。"
+      },
+      "tags": [
+        "コスト最適化"
+      ]
+    }
+  ]
+}

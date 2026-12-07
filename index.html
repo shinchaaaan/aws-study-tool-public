@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS資格 学習ツール</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--text:#182230;--muted:#64748b;--line:#dce3ed;--blue:#2563eb;--blue2:#eaf1ff;--green:#15803d;--red:#b91c1c;--amber:#a16207}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+header{background:#172554;color:white;padding:18px 22px}header .wrap{max-width:1120px;margin:auto;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:20px;margin:0}header p{margin:3px 0 0;color:#cbd5e1;font-size:13px}
+main{max-width:1120px;margin:20px auto;padding:0 16px 40px}
+nav{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:white;color:var(--text);padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:650}.tab.active{background:var(--blue);border-color:var(--blue);color:white}
+.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 8px #0f172a08}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:16px;margin:0 0 8px}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}
+select,input[type=text]{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:var(--text)}
+button,.filebtn{border:0;border-radius:9px;background:var(--blue);color:white;padding:10px 15px;font-weight:650;cursor:pointer;display:inline-block}
+button.secondary,.filebtn.secondary{background:#e8edf5;color:#243247}button:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}
+.hidden{display:none!important}.layout{display:grid;grid-template-columns:285px 1fr;gap:16px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px}.stat b{display:block;font-size:22px}
+.toolbar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.pill{display:inline-block;background:var(--blue2);color:#1d4ed8;border-radius:99px;padding:3px 9px;font-size:12px;margin:2px}
+.progress{height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:12px 0 16px}.progress div{height:100%;background:var(--blue);width:0}
+.question{font-size:17px;font-weight:650;margin:16px 0}.choice{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);padding:12px;border-radius:9px;margin:8px 0;cursor:pointer;font-weight:400}.choice input{margin-top:5px}.choice.correct{border-color:#16a34a;background:#f0fdf4}.choice.wrong{border-color:#dc2626;background:#fef2f2}
+.feedback{margin-top:16px;padding:14px;border-radius:10px;border:1px solid}.feedback.good{background:#f0fdf4;border-color:#86efac}.feedback.bad{background:#fef2f2;border-color:#fca5a5}.why{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:13px}.why div{margin:5px 0}.explain{margin:10px 0}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}.metric{background:white;border:1px solid var(--line);border-radius:12px;padding:14px}.metric .value{font-size:25px;font-weight:750;margin-top:4px}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f8fafc}
+.bar{height:8px;background:#e8edf5;border-radius:99px;min-width:90px;overflow:hidden}.bar span{display:block;height:100%;background:#3b82f6}
+.section{margin-top:16px}.fileinput{display:none}.notice{background:#f8fafc;border:1px solid var(--line);padding:12px;border-radius:10px;margin:12px 0}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.cards{grid-template-columns:repeat(2,1fr)}main{padding-left:10px;padding-right:10px}.panel,.card{padding:14px}}
+</style></head>
+<body>
+<header><div class="wrap"><div><h1>AWS資格 学習ツール</h1><p>問題演習と学習履歴をシンプルに管理（v3 Phase 1）</p></div><span class="pill" style="background:#243b73;color:#eaf1ff">オフライン利用可</span></div></header>
+<main>
+<nav><button class="tab active" data-tab="practice">問題演習</button><button class="tab" data-tab="history">学習履歴</button><button class="tab" data-tab="settings">設定</button></nav>
+<section id="practice" class="tabpage">
+<div class="layout">
+<aside class="panel">
+<h2>演習設定</h2>
+<label for="cert">資格</label><select id="cert"></select>
+<label for="domain">出題分野</label><select id="domain"><option value="">すべての分野</option></select>
+<label for="mode">出題モード</label><select id="mode"><option value="all">全問題</option><option value="random">ランダム演習</option><option value="wrong">間違えた問題</option><option value="bookmarks">お気に入り</option></select>
+<label for="count">出題数</label><select id="count"><option>5</option><option selected>10</option><option>20</option><option>30</option><option>50</option><option value="all">全問</option></select>
+<div class="btnrow"><button id="start">演習を開始</button></div>
+<div class="small" id="availableCount"></div>
+<div class="stats">
+<div class="stat"><span class="small">累計回答</span><b id="total">0</b></div>
+<div class="stat"><span class="small">累計正答率</span><b id="rate">-</b></div>
+<div class="stat"><span class="small">間違い問題</span><b id="wrongCount">0</b></div>
+<div class="stat"><span class="small">お気に入り</span><b id="bookmarkCount">0</b></div>
+</div>
+</aside>
+<div>
+<div class="toolbar"><div><span class="pill" id="examLabel">DVA-C03</span><span class="pill" id="domainLabel">全分野</span></div><div class="small" id="position">演習を開始してください</div></div>
+<div class="progress"><div id="progressBar"></div></div>
+<div class="card" id="welcome"><h2>学習を始めましょう</h2><p>出題分野・モード・問題数を選択し、「演習を開始」を押してください。</p><p class="small">収録問題は学習用に作成したオリジナル問題です。公式問題・過去問の転載ではありません。</p></div>
+<div class="card hidden" id="quiz"><div id="meta"></div><div class="question" id="questionText"></div><div id="choices"></div>
+<div class="btnrow"><button id="submit">回答する</button><button class="secondary" id="bookmark">☆ お気に入り</button></div>
+<div class="feedback hidden" id="feedback"></div><div class="btnrow hidden" id="nextRow"><button id="next">次の問題</button></div><button class="secondary" id="finish">演習を終了</button></div>
+<div class="card hidden" id="summary"></div>
+</div></div></section>
+<section id="history" class="tabpage hidden">
+<h2>学習履歴</h2>
+<div class="cards">
+<div class="metric"><div class="small">累計回答数</div><div class="value" id="hTotal">0</div></div>
+<div class="metric"><div class="small">累計正答率</div><div class="value" id="hRate">-</div></div>
+<div class="metric"><div class="small">学習した問題数</div><div class="value" id="hUnique">0</div></div>
+<div class="metric"><div class="small">間違えた問題数</div><div class="value" id="hWrong">0</div></div>
+</div>
+<p id="legacyNotice" class="small"></p><div class="card section"><h3>分野別正答率</h3><div class="tablewrap"><table><thead><tr><th>分野</th><th>回答数</th><th>正答率</th><th>割合</th></tr></thead><tbody id="domainStats"></tbody></table></div></div>
+<div class="card section"><h3>日別学習履歴（直近7日）</h3><div class="tablewrap"><table><thead><tr><th>日付</th><th>回答数</th><th>正答率</th></tr></thead><tbody id="dailyStats"></tbody></table></div></div>
+<div class="card section"><h3>最近の回答</h3><div class="tablewrap"><table><thead><tr><th>日時</th><th>問題</th><th>分野</th><th>結果</th></tr></thead><tbody id="recentStats"></tbody></table></div><p class="small">回答履歴はこのブラウザ内に保存されます。別の端末やブラウザには自動同期されません。</p></div>
+</section>
+<section id="settings" class="tabpage hidden">
+<h2>設定・データ管理</h2>
+<div class="card"><h3>学習履歴のバックアップ</h3><p class="small">回答履歴とお気に入りをJSONファイルに保存します。定期的なバックアップをおすすめします。</p><div class="btnrow"><button id="exportHistory">学習履歴をエクスポート</button><label class="filebtn secondary" for="importHistory">学習履歴をインポート</label><input class="fileinput" id="importHistory" type="file" accept=".json,application/json"></div><p class="small">インポート時は既存の履歴と統合します。同じ回答記録は重複して追加しません。</p></div>
+<div class="card section"><h3>問題データの管理</h3><p class="small">問題データはJSON形式です。問題を追加したJSONを読み込むと、演習に反映されます。</p><div class="btnrow"><label class="filebtn secondary" for="importQuestions">問題JSONを読み込む</label><input class="fileinput" id="importQuestions" type="file" accept=".json,application/json"><button class="secondary" id="exportQuestions">問題データをエクスポート</button></div></div>
+<div class="card section"><h3>データの保存について</h3><p>学習履歴・お気に入りはブラウザのlocalStorageに保存されます。ブラウザのデータ削除や別端末への移行に備えて、学習履歴をエクスポートしてください。</p><p class="small">このツールはローカルで動作し、アカウント登録やサーバーへの送信は行いません。</p></div>
+</section>
+<footer class="small" style="padding:20px 4px">学習補助ツールです。試験範囲・サービス仕様はAWS公式試験ガイドと最新ドキュメントで確認してください。</footer>
+</main>
+<script>
+const STORAGE_KEY='awsCertStudyStateV3Phase1';
+let sessionAttempts=[],choiceOrder=[],originalSession=[],storageBlocked=false;
+const emptyState=()=>({attempts:[],bookmarks:[],legacy:[]});
+let db=null,state=emptyState(),session=[],index=0,current=null,answered=false,selected=new Set();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 旧集計は個別回答に変換せず、別枠で保持する。
+const str=x=>typeof x==='string'&&x.trim().length>0;
+const integer=x=>Number.isSafeInteger(x)&&x>=0;
+const dateOK=x=>str(x)&&Number.isFinite(Date.parse(x));
+const letters=x=>Array.isArray(x)&&x.every(v=>typeof v==='string'&&/^[A-Z]$/.test(v))&&new Set(x).size===x.length;
+const fail=m=>{throw new Error(m)};
+function normalize(raw){
+ if(!raw||typeof raw!=='object'||(raw.schemaVersion!==undefined&&![1,2,3].includes(raw.schemaVersion)))fail('履歴形式が不正です');
+ const out=emptyState();
+ if(raw.history&&!raw.attempts){
+  if(typeof raw.history!=='object'||Array.isArray(raw.history))fail('旧履歴形式が不正です');
+  for(const [id,v] of Object.entries(raw.history)){
+   const q=questions().find(q=>q.id===id);
+   out.legacy.push({id,cert:q?.cert||'DVA',domain:q?.domain||'未分類',attempts:v.attempts,correct:v.correct,lastAnswered:v.lastAnswered||null,lastCorrect:typeof v.lastCorrect==='boolean'?v.lastCorrect:null});
+  }
+ }else{
+  if(!Array.isArray(raw.attempts))fail('回答履歴が不正です');
+  const counts=new Map();
+  for(const a of raw.attempts){
+   if(!a||!str(a.id)||!str(a.cert)||!str(a.domain)||!dateOK(a.answeredAt)||typeof a.isCorrect!=='boolean'||(a.selectedAnswers!==undefined&&!letters(a.selectedAnswers))||(a.correctAnswers!==undefined&&!letters(a.correctAnswers)))fail('回答項目が不正です');
+   const base=JSON.stringify([a.id,a.cert,a.domain,new Date(a.answeredAt).toISOString(),a.isCorrect,[...(a.selectedAnswers||[])].sort(),[...(a.correctAnswers||[])].sort()]);
+   const n=(counts.get(base)||0)+1;counts.set(base,n);
+   if(a.eventId!==undefined&&!str(a.eventId))fail('回答IDが不正です');
+   out.attempts.push({...a,eventId:a.eventId||'v2:'+base+':'+n});
+  }
+  if(raw.legacy!==undefined&&!Array.isArray(raw.legacy))fail('旧集計が不正です');
+  out.legacy=raw.legacy||[];
+ }
+ if(!Array.isArray(raw.bookmarks)||!raw.bookmarks.every(str))fail('お気に入りが不正です');
+ out.bookmarks=[...new Set(raw.bookmarks)];
+ for(const a of out.legacy){if(!a||!str(a.id)||!str(a.cert)||!str(a.domain)||!integer(a.attempts)||!integer(a.correct)||a.correct>a.attempts||(a.lastAnswered!==null&&!dateOK(a.lastAnswered))||![null,true,false].includes(a.lastCorrect))fail('旧集計項目が不正です');}
+ return combine(emptyState(),out).data;
+}
+function combine(base,incoming){
+ const data={attempts:[...base.attempts],bookmarks:[...new Set([...base.bookmarks,...incoming.bookmarks])],legacy:[...base.legacy]};let added=0,duplicates=0;
+ const signature=a=>JSON.stringify([a.id,a.cert,a.domain,new Date(a.answeredAt).toISOString(),a.isCorrect,[...(a.selectedAnswers||[])].sort(),[...(a.correctAnswers||[])].sort()]);
+ const known=new Map(data.attempts.map(a=>[a.eventId,a]));
+ for(const a of incoming.attempts){if(known.has(a.eventId)){if(signature(known.get(a.eventId))!==signature(a))fail('回答IDの衝突');duplicates++;}else{data.attempts.push(a);known.set(a.eventId,a);added++;}}
+ for(const a of incoming.legacy){const old=data.legacy.find(x=>x.id===a.id&&x.cert===a.cert);if(old){if(['attempts','correct','lastAnswered','lastCorrect'].some(k=>old[k]!==a[k]))fail('旧集計が競合しています。元の履歴を確認してください');duplicates++;}else{data.legacy.push(a);added++;}}
+ // v2の旧版合成履歴と旧集計の重複は識別不能なため自動統合しない。
+ for(const a of data.legacy){if(data.attempts.some(x=>x.id===a.id&&x.cert===a.cert&&x.selectedAnswers===undefined))fail('旧集計と旧版由来の回答が重複する可能性があります');}
+ return {data,added,duplicates};
+}
+function loadState(){
+ try{
+  const raw=localStorage.getItem(STORAGE_KEY),v2=localStorage.getItem('awsCertStudyStateV2'),v1=localStorage.getItem('awsCertStudyStateV1');
+  if(raw||v2||v1){state=normalize(JSON.parse(raw||v2||v1));if(!raw)saveState(false);}
+ }catch(e){storageBlocked=true;alert('保存履歴を読み込めません。元データは保持します。履歴JSONを確認してください：'+e.message);}
+}
+function saveState(render=true){let ok=false;try{if(storageBlocked)fail('既存保存データ保護中');localStorage.setItem(STORAGE_KEY,JSON.stringify(state));ok=true;}catch(e){alert('保存できません。設定から学習履歴をエクスポートしてください：'+e.message);}if(render){renderStats();renderHistory();}return ok;}
+function validateDB(x){
+ if(!x||!Array.isArray(x.certifications)||!x.certifications.length||!Array.isArray(x.questions))fail('問題JSON形式が不正です');
+ const certs=new Map(),ids=new Set();for(const c of x.certifications){if(!c||!str(c.code)||!str(c.name)||!Array.isArray(c.examVersions)||!c.examVersions.every(str)||certs.has(c.code))fail('資格情報が不正です');certs.set(c.code,c);}
+ for(const q of x.questions){if(!q||!['id','cert','examVersion','domain','topic','question','explanation'].every(k=>str(q[k]))||ids.has(q.id)||!certs.get(q.cert)?.examVersions.includes(q.examVersion)||!['single','multiple'].includes(q.type)||!Array.isArray(q.choices)||q.choices.length<2||q.choices.length>26||!q.choices.every(str)||!letters(q.answer)||q.answer.some(a=>a.charCodeAt(0)-65>=q.choices.length)|| (q.type==='single'?q.answer.length!==1:q.answer.length<2)||!q.whyNot||typeof q.whyNot!=='object'||Array.isArray(q.whyNot)||Object.entries(q.whyNot).some(([k,v])=>!letters([k])||k.charCodeAt(0)-65>=q.choices.length||!str(v)))fail('問題情報が不正です：'+(q?.id||'?'));ids.add(q.id);}
+ return x;
+}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function totals(list){const n=list.reduce((s,a)=>s+(a.attempts??1),0),ok=list.reduce((s,a)=>s+(a.correct??Number(a.isCorrect)),0);return {n,ok,rate:n?Math.round(ok/n*100)+'%':'—'};}
+
+function questions(){return db?.questions||[]}
+function certQuestions(){return questions().filter(q=>q.cert===$('cert').value)}
+function populate(){
+ const sel=$('cert');sel.innerHTML='';
+ (db.certifications||[]).forEach(c=>{const o=document.createElement('option');o.value=c.code;o.textContent=c.name;sel.append(o)});
+ populateDomains();renderStats();renderHistory();
+}
+function populateDomains(){
+ const sel=$('domain'),keep=sel.value;sel.innerHTML='<option value="">すべての分野</option>';
+ [...new Set(certQuestions().map(q=>q.domain))].forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;sel.append(o)});
+ if([...sel.options].some(o=>o.value===keep))sel.value=keep;
+ $('examLabel').textContent=(db.certifications.find(c=>c.code===$('cert').value)?.examVersions||[]).join(', ')||$('cert').value;
+ updateAvailable();
+}
+function scopedAttempts(){return [...state.legacy,...state.attempts].filter(a=>a.cert===$('cert').value);}
+function latestByQuestion(list){const map=new Map();for(const a of list){if(a.attempts===0)continue;const t=a.answeredAt||a.lastAnswered||null,old=map.get(a.id);if(!old||!old.time||(t&&Date.parse(t)>=Date.parse(old.time)))map.set(a.id,{...a,time:t,isCorrect:a.selectedAnswers===undefined&&a.attempts===undefined?null:(a.isCorrect??a.lastCorrect??null)});}return map;}
+function currentLatest(list){const ids=new Set(certQuestions().map(q=>q.id));return [...latestByQuestion(list).values()].filter(a=>ids.has(a.id));}
+function needsReview(a){return a&&a.isCorrect!==true;}
+
+function renderStats(){
+ if(!db)return;
+ const list=scopedAttempts(),t=totals(list),latest=currentLatest(list);
+ $('total').textContent=t.n;$('rate').textContent=t.rate;
+ $('wrongCount').textContent=latest.filter(a=>a.isCorrect===false).length;
+ $('bookmarkCount').textContent=state.bookmarks.filter(id=>certQuestions().some(q=>q.id===id)).length;
+ updateAvailable();
+}
+function updateAvailable(){
+ if(!db)return;
+ let qs=certQuestions();if($('domain').value)qs=qs.filter(q=>q.domain===$('domain').value);
+ const latest=latestByQuestion(scopedAttempts()),mode=$('mode').value;
+ if(mode==='wrong')qs=qs.filter(q=>needsReview(latest.get(q.id)));
+ if(mode==='bookmarks')qs=qs.filter(q=>state.bookmarks.includes(q.id));
+ $('availableCount').textContent=`出題対象：${qs.length}問`;$('start').disabled=!qs.length;
+ $('domainLabel').textContent=$('domain').value||'全分野';
+}
+function start(){
+ let qs=certQuestions();if($('domain').value)qs=qs.filter(q=>q.domain===$('domain').value);
+ const latest=latestByQuestion(scopedAttempts()),mode=$('mode').value;
+ if(mode==='wrong')qs=qs.filter(q=>needsReview(latest.get(q.id)));
+ if(mode==='bookmarks')qs=qs.filter(q=>state.bookmarks.includes(q.id));
+ if(mode==='random'||mode==='wrong'||mode==='bookmarks')qs=shuffle(qs);
+ if(!qs.length){alert('条件に合う問題がありません。');return}
+ const n=$('count').value==='all'?qs.length:Number($('count').value);begin(qs.slice(0,n));originalSession=[...session];
+}
+function begin(qs){session=[...qs];sessionAttempts=[];index=0;
+ $('welcome').classList.add('hidden');$('summary').classList.add('hidden');$('quiz').classList.remove('hidden');showQuestion();
+}
+function showQuestion(){
+ current=session[index];answered=false;selected.clear();choiceOrder=shuffle(current.choices.map((_,i)=>String.fromCharCode(65+i)));
+ $('position').textContent=`${index+1} / ${session.length} 問（回答済み ${sessionAttempts.length}問）`;
+ $('progressBar').style.width=(index/session.length*100)+'%';
+ $('meta').innerHTML=`<span class="pill">${esc(current.examVersion)}</span><span class="pill">${esc(current.domain)}</span><span class="pill">${esc(current.topic)}</span><span class="pill">${esc(current.difficulty||'')}</span><span class="pill">${current.type==='multiple'?'複数選択':'択一選択'}</span>`;
+ $('questionText').textContent=current.question+(current.type==='multiple'?'（'+current.answer.length+'つ選択）':'');$('choices').innerHTML='';
+ choiceOrder.forEach((key,i)=>{const choice=current.choices[key.charCodeAt(0)-65];
+  const letter=String.fromCharCode(65+i),label=document.createElement('label');label.className='choice';label.dataset.letter=key;
+  const input=document.createElement('input');input.type=current.type==='multiple'?'checkbox':'radio';input.name='answer';input.value=key;
+  input.addEventListener('change',()=>{if(current.type==='single')selected.clear();if(input.checked)selected.add(key);else selected.delete(key)});
+  const span=document.createElement('span');span.textContent=letter+'. '+choice;label.append(input,span);$('choices').append(label);
+ });
+ $('feedback').classList.add('hidden');$('nextRow').classList.add('hidden');$('submit').disabled=false;
+ $('bookmark').textContent=state.bookmarks.includes(current.id)?'★ お気に入り解除':'☆ お気に入り';
+}
+function submit(){
+ if(answered)return;if(!selected.size){alert('選択肢を選んでください。');return}
+ if(current.type==='multiple'&&selected.size!==current.answer.length){alert('指定された数を選択してください。');return;}
+ answered=true;const correct=[...current.answer].sort().join(',')===[...selected].sort().join(',');
+ const attempt={eventId:globalThis.crypto?.randomUUID?.()||'event:'+Date.now()+':'+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),id:current.id,cert:current.cert,domain:current.domain,answeredAt:new Date().toISOString(),selectedAnswers:[...selected].sort(),correctAnswers:[...current.answer].sort(),isCorrect:correct};
+ state.attempts.push(attempt);sessionAttempts.push(attempt);saveState();$('position').textContent=`${index+1} / ${session.length} 問（回答済み ${sessionAttempts.length}問）`;$('progressBar').style.width=(sessionAttempts.length/session.length*100)+'%';
+ document.querySelectorAll('.choice').forEach(el=>{const letter=el.dataset.letter;if(current.answer.includes(letter))el.classList.add('correct');else if(selected.has(letter))el.classList.add('wrong');el.querySelector('input').disabled=true});
+ const fb=$('feedback');fb.className='feedback '+(correct?'good':'bad');
+ let html=`<h3>${correct?'正解です！':'不正解です'}</h3><div class="explain">${esc(current.explanation)}</div><div class="small">正解：${current.answer.map(k=>String.fromCharCode(65+choiceOrder.indexOf(k))).sort().join('、')}</div>`;
+ if(current.whyNot){html+='<div class="why"><b>他の選択肢について</b>';Object.entries(current.whyNot).forEach(([k,v])=>html+=`<div>${String.fromCharCode(65+choiceOrder.indexOf(k))}：${esc(v)}</div>`);html+='</div>'}
+ fb.innerHTML=html;fb.classList.remove('hidden');$('submit').disabled=true;$('nextRow').classList.remove('hidden');$('next').textContent=index===session.length-1?'結果を見る':'次の問題';
+}
+function next(){if(!answered)return;if(index<session.length-1){index++;showQuestion()}else finish()}
+function finish(){
+ $('quiz').classList.add('hidden');$('summary').classList.remove('hidden');
+ const t=totals(sessionAttempts),wrong=sessionAttempts.filter(a=>!a.isCorrect),missed=session.filter(q=>wrong.some(a=>a.id===q.id));
+ $('progressBar').style.width=(session.length?t.n/session.length*100:0)+'%';
+ $('summary').innerHTML=`<h2>演習結果</h2><p>出題数：${session.length}問 / 回答数：${t.n}問</p><p>正解数：${t.ok}問 / 不正解数：${t.n-t.ok}問 / 未回答数：${session.length-t.n}問</p><h3>正答率：${t.rate}</h3><div class="btnrow"><button id="review" ${missed.length?'':'disabled'}>今回の誤答を復習</button><button id="again">同じ条件でもう一度</button><button class="secondary" id="back">演習設定に戻る</button></div>`;
+ $('review').onclick=()=>begin(missed);$('again').onclick=()=>begin(originalSession);$('back').onclick=()=>{$('summary').classList.add('hidden');$('welcome').classList.remove('hidden');$('position').textContent='演習を開始してください'};$('position').textContent='演習終了';
+}
+
+function toggleBookmark(){
+ const id=current.id;if(state.bookmarks.includes(id))state.bookmarks=state.bookmarks.filter(x=>x!==id);else state.bookmarks.push(id);
+ saveState();$('bookmark').textContent=state.bookmarks.includes(id)?'★ お気に入り解除':'☆ お気に入り';
+}
+function renderHistory(){
+ if(!db)return;
+ const list=scopedAttempts(),t=totals(list),latest=currentLatest(list);
+ $('hTotal').textContent=t.n;$('hRate').textContent=t.rate;
+ $('hUnique').textContent=latest.length;$('hWrong').textContent=latest.filter(a=>a.isCorrect===false).length;$('legacyNotice').textContent='最新正誤不明：'+latest.filter(a=>a.isCorrect===null).length+'問（誤答復習に含む）。旧集計は日別・最近の回答に含めません。';
+ const domains=[...new Set(certQuestions().map(q=>q.domain))];
+ $('domainStats').innerHTML=domains.map(d=>{const rows=list.filter(a=>a.domain===d),t=totals(rows),p=t.n?Math.round(t.ok/t.n*100):null;return `<tr><td>${esc(d)}</td><td>${t.n}</td><td>${p===null?'-':p+'%'}</td><td><div class="bar"><span style="width:${p||0}%"></span></div></td></tr>`}).join('')||'<tr><td colspan="4">履歴はまだありません</td></tr>';
+ const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push(d)}
+ $('dailyStats').innerHTML=days.map(d=>{const key=d.toLocaleDateString('sv-SE'),rows=state.attempts.filter(a=>a.cert===$('cert').value&&a.selectedAnswers!==undefined&&new Date(a.answeredAt).toLocaleDateString('sv-SE')===key),ok=rows.filter(a=>a.isCorrect).length;return `<tr><td>${key}</td><td>${rows.length}</td><td>${rows.length?Math.round(ok/rows.length*100)+'%':'-'}</td></tr>`}).join('');
+ const recent=list.filter(a=>a.answeredAt&&a.selectedAnswers!==undefined).sort((a,b)=>new Date(b.answeredAt)-new Date(a.answeredAt)).slice(0,15);
+ $('recentStats').innerHTML=recent.map(a=>{const q=questions().find(q=>q.id===a.id);return `<tr><td>${new Date(a.answeredAt).toLocaleString('ja-JP')}</td><td>${esc(q?.topic||a.id)}</td><td>${esc(a.domain)}</td><td>${a.isCorrect?'正解':'不正解'}</td></tr>`}).join('')||'<tr><td colspan="4">履歴はまだありません</td></tr>';
+}
+function download(name,obj){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function mergeHistory(incoming){const result=combine(state,normalize(incoming));state=result.data;return result;}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));
+ document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==btn.dataset.tab));
+ if(btn.dataset.tab==='history')renderHistory();
+}));
+$('cert').addEventListener('change',()=>{populateDomains();renderStats();renderHistory()});
+$('domain').addEventListener('change',updateAvailable);$('mode').addEventListener('change',updateAvailable);
+$('start').onclick=start;$('submit').onclick=submit;$('next').onclick=next;$('finish').onclick=finish;$('bookmark').onclick=toggleBookmark;
+$('exportHistory').onclick=()=>download('aws-study-history.json',{schemaVersion:3,exportedAt:new Date().toISOString(),...state});
+$('exportQuestions').onclick=()=>download('aws-cert-questions.json',db);
+$('importHistory').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=mergeHistory(JSON.parse(await f.text()));const saved=saveState();alert('追加：'+r.added+'件、重複：'+r.duplicates+'件。'+(saved?'保存完了':'未保存：バックアップしてください'))}catch(err){alert('読み込みに失敗しました：'+err.message)}e.target.value=''};
+$('importQuestions').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const incoming=JSON.parse(await f.text());validateDB(incoming);const first=!db;db=incoming;if(first)loadState();$('quiz').classList.add('hidden');$('summary').classList.add('hidden');$('welcome').classList.remove('hidden');$('welcome').textContent='問題データを読み込みました。演習を開始してください。';populate();alert('問題データを読み込みました。')}catch(err){alert('読み込みに失敗しました：'+err.message)}e.target.value=''};
+async function init(){
+ try{const r=await fetch('questions.json');if(!r.ok)throw new Error('fetch failed');db=validateDB(await r.json())}
+ catch(e){$('welcome').innerHTML='<h2>問題データを読み込んでください</h2><p>ブラウザの制限で自動読み込みできない場合は、「設定」から問題JSONを読み込んでください。</p>'}
+ if(!db){$('start').disabled=true;return}
+ loadState();populate();
+}
+init();
+</script></body></html>
