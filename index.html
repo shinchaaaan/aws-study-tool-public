@@ -29,6 +29,7 @@ button.secondary,.filebtn.secondary{background:#e8edf5;color:#243247}button:disa
 @media(max-width:800px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.cards{grid-template-columns:repeat(2,1fr)}main{padding-left:10px;padding-right:10px}.panel,.card{padding:14px}}
 button,select,.filebtn{min-height:44px;font-size:16px}.choice{min-height:48px;font-size:16px}.why,.explain{font-size:16px}.layout>*{min-width:0}.question,.choice,.feedback{overflow-wrap:anywhere}th,td{white-space:normal}.bar{min-width:24px}button:focus-visible,select:focus-visible,.choice:focus-within{outline:2px solid #2563eb;outline-offset:2px}@media(max-width:480px){.btnrow>*{flex:1 1 100%;text-align:center}nav .tab{flex:1;padding:8px 4px;font-size:14px}.metric{min-width:0;padding:10px}table{font-size:12px}th,td{padding:6px 3px}header{padding:12px}.small{overflow-wrap:anywhere}}
+.finish-row{margin-top:16px}
 </style></head>
 <body>
 <header><div class="wrap"><div><h1>AWS資格 学習ツール</h1><p>問題演習と学習履歴をシンプルに管理（v3 Phase 3-3）</p></div><span class="pill" style="background:#243b73;color:#eaf1ff">オフライン利用可</span></div></header>
@@ -58,7 +59,7 @@ button,select,.filebtn{min-height:44px;font-size:16px}.choice{min-height:48px;fo
 <div class="card" id="welcome"><h2>学習を始めましょう</h2><p>出題分野・モード・問題数を選択し、「演習を開始」を押してください。</p><p class="small">収録問題は学習用に作成したオリジナル問題です。公式問題・過去問の転載ではありません。</p></div>
 <div class="card hidden" id="quiz"><div id="meta"></div><div class="question" id="questionText"></div><div id="choices"></div>
 <div class="btnrow"><button id="submit">回答する</button><button class="secondary" id="bookmark">☆ お気に入り</button></div>
-<div class="feedback hidden" id="feedback"></div><div class="btnrow hidden" id="nextRow"><button id="next">次の問題</button></div><button class="secondary" id="finish">演習を終了</button></div>
+<div class="feedback hidden" id="feedback"></div><div class="btnrow hidden" id="nextRow"><button id="next">次の問題</button></div><div class="finish-row"><button class="secondary" id="finish">演習を終了</button></div></div>
 <div class="card hidden" id="summary"></div>
 </div></div></section>
 <section id="history" class="tabpage hidden">
